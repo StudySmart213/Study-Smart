@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>StudySmart</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin:0;
+      font-family: Arial;
+      background: linear-gradient(180deg,#000,#111);
+      color:white;
+      text-align:center;
+      overflow:hidden;
+    }
+
+    h1 {
+      font-size:34px;
+      color:#00ffae;
+      margin-top:40px;
+      animation: fadeIn 1s;
+    }
+
+    h2 {
+      font-size:26px;
+      margin:20px;
+      animation: fadeIn 0.5s;
+    }
+
+    button {
+      width:90%;
+      padding:18px;
+      margin:10px;
+      font-size:20px;
+      border:none;
+      border-radius:14px;
+      background:#00ffae;
+      color:black;
+      font-weight:bold;
+      transition:0.2s;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    input {
+      width:80%;
+      padding:15px;
+      font-size:18px;
+      border-radius:10px;
+      border:none;
+      margin-top:20px;
+    }
+
+    .screen { display:none; }
+    .active { display:block; }
+
+    .info {
+      font-size:18px;
+      margin:10px;
+    }
+
+    .rank {
+      font-size:22px;
+      margin:10px;
+      color:#ffd700;
+      animation: glow 1s infinite alternate;
+    }
+
+    .xpbar {
+      width:80%;
+      height:10px;
+      background:#333;
+      margin:10px auto;
+      border-radius:10px;
+      overflow:hidden;
+    }
+
+    .xp {
+      height:100%;
+      width:0%;
+      background:#00ffae;
+      transition:0.3s;
+    }
+
+    .footer {
+      position: fixed;
+      bottom: 10px;
+      width: 100%;
+      font-size: 12px;
+      opacity: 0.6;
+    }
+
+    @keyframes fadeIn {
+      from {opacity:0; transform: translateY(20px);}
+      to {opacity:1; transform: translateY(0);}
+    }
+
+    @keyframes glow {
+      from {text-shadow:0 0 5px #ffd700;}
+      to {text-shadow:0 0 15px #ffd700;}
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- START -->
+<div id="start" class="screen active">
+  <h1>🧠 StudySmart</h1>
+  <p>Brain Games statt Games</p>
+  <button onclick="show('login')">START</button>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="screen">
+  <h2>Dein Name</h2>
+  <input id="name" placeholder="Name eingeben">
+  <button onclick="login()">Weiter</button>
+</div>
+
+<!-- GAME -->
+<div id="game" class="screen">
+
+  <h2 id="question"></h2>
+
+  <div id="answers"></div>
+
+  <div class="info">
+    Punkte: <span id="score">0</span>
+  </div>
+
+  <div class="rank">
+    Rang: <span id="rank">Bronze</span>
+  </div>
+
+  <div class="xpbar">
+    <div class="xp" id="xp"></div>
+  </div>
+
+</div>
+
+<div class="footer">
+  Entwickler: Mehrin • Joy
+</div>
+
+<!-- SOUND -->
+<audio id="correct" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+<audio id="wrong" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+let user = "";
+let score = 0;
+let current = 0;
+
+let questions = [
+  {q:"Was ist 2+2?", a:["3","4","5"], c:"4"},
+  {q:"Hauptstadt von Deutschland?", a:["Berlin","Paris","Rom"], c:"Berlin"},
+  {q:"5x5?", a:["20","25","30"], c:"25"},
+  {q:"10/2?", a:["4","5","6"], c:"5"},
+  {q:"Wasser Formel?", a:["H2O","CO2","O2"], c:"H2O"},
+  {q:"6+7?", a:["12","13","14"], c:"13"}
+];
+
+function show(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function login(){
+  user = document.getElementById("name").value;
+  if(user === "") return;
+
+  show("game");
+  loadQuestion();
+}
+
+function loadQuestion(){
+  let q = questions[current];
+  document.getElementById("question").innerText = q.q;
+
+  let html = "";
+  q.a.forEach(ans => {
+    html += `<button onclick="answer('${ans}')">${ans}</button>`;
+  });
+
+  document.getElementById("answers").innerHTML = html;
+}
+
+function answer(ans){
+  if(ans === questions[current].c){
+    score += 10;
+    document.getElementById("correct").play();
+  } else {
+    document.getElementById("wrong").play();
+  }
+
+  document.getElementById("score").innerText = score;
+  updateRank();
+  updateXP();
+
+  current++;
+
+  if(current >= questions.length){
+    setTimeout(()=>{
+      alert("🎉 Fertig! Rang: " + getRank());
+      location.reload();
+    },500);
+  } else {
+    loadQuestion();
+  }
+}
+
+/* RANK */
+function updateRank(){
+  document.getElementById("rank").innerText = getRank();
+}
+
+function getRank(){
+  if(score >= 50) return "🔥 Diamond";
+  if(score >= 40) return "💎 Platin";
+  if(score >= 30) return "🥇 Gold";
+  if(score >= 20) return "🥈 Silber";
+  return "🥉 Bronze";
+}
+
+/* XP BAR */
+function updateXP(){
+  let percent = (score % 50) * 2;
+  document.getElementById("xp").style.width = percent + "%";
+}
+</script>
+
+</body>
+</html>
